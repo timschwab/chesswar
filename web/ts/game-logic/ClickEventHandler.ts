@@ -11,15 +11,15 @@ import {
 	GeneralWindowHelper,
 	ImportantValuesBundle
 } from "../render/component-renderers/helpers/GeneralWindowHelper.ts";
-import { ChesswarState } from./CWClientState.tsts";
+import { CWClientState } from "./CWClientState.ts";
 
 export class ClickEventHandler {
 	private readonly input: CWInput;
 	private readonly genwinHelper: GeneralWindowHelper;
-	private readonly state: ChesswarState;
+	private readonly state: CWClientState;
 	private readonly socket: CWClientSocket;
 
-	constructor(state: ChesswarState, input: CWInput, screen: CWScreen, socket: CWClientSocket) {
+	constructor(state: CWClientState, input: CWInput, screen: CWScreen, socket: CWClientSocket) {
 		this.input = input;
 		this.genwinHelper = new GeneralWindowHelper(screen);
 		this.state = state;

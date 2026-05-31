@@ -13,16 +13,16 @@ import { ChesswarAudioPlayer } from "../audio/ChesswarAudioPlayer.ts";
 import { deserializeClientPlayer } from "./ClientPlayer.ts";
 import { PingManager } from "./PingManager.ts";
 import { GameStats } from "./GameStats.ts";
-import { ChesswarState }./CWClientState.tstate.ts";
+import { CWClientState } from "./CWClientState.ts";
 
 export class MessageHandler {
-	private readonly state: ChesswarState;
+	private readonly state: CWClientState;
 	private readonly audioPlayer: ChesswarAudioPlayer;
 	private readonly statsManager: GameStats;
 	private readonly pingManager: PingManager;
 
 	constructor(
-		state: ChesswarState,
+		state: CWClientState,
 		audioPlayer: ChesswarAudioPlayer,
 		statsManager: GameStats,
 		pingManager: PingManager
