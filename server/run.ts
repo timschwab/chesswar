@@ -4,7 +4,7 @@ import { ServerGame } from "./ServerGame.ts";
 const game = new ServerGame();
 game.start();
 
-const handler = function (req: Request): Response {
+function handler(req: Request): Response {
 	const { pathname } = new URL(req.url);
 
 	if (pathname !== "/") {
@@ -20,7 +20,7 @@ const handler = function (req: Request): Response {
 	const { socket: sock, response } = Deno.upgradeWebSocket(req);
 	game.newConnection(sock);
 	return response;
-};
+}
 
 console.log(Deno.version);
 

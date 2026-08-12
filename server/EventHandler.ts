@@ -4,10 +4,11 @@ import { ClientMessageWithId } from "../common/message-types/client.ts";
 import { ServerMessageTypes } from "../common/message-types/server.ts";
 import { randomChoose } from "../common/random.ts";
 import { ZeroCircle, ZeroVector } from "../common/shapes/Zero.ts";
+import { ServerPlayer } from "./CWServerState.ts";
 import { MessageHandler } from "./MessageHandler.ts";
 import { SocketManager } from "./SocketManager.ts";
 import { spawnPlayer } from "./spawn.ts";
-import { getState, ServerPlayer } from "./state.ts";
+import { getState } from "./state.ts";
 
 export class EventHandler {
 	private readonly socketManager: SocketManager;

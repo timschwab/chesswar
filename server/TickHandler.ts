@@ -10,10 +10,11 @@ import { Circle } from "../common/shapes/Circle.ts";
 import { Point } from "../common/shapes/Point.ts";
 import { Vector } from "../common/shapes/Vector.ts";
 import { ZeroVector } from "../common/shapes/Zero.ts";
+import { ServerPlayer } from "./CWServerState.ts";
 import { EventHandler } from "./EventHandler.ts";
 import { SocketManager } from "./SocketManager.ts";
 import { spawnPlayer } from "./spawn.ts";
-import { getState, resetState, ServerPlayer } from "./state.ts";
+import { getState, resetState } from "./state.ts";
 
 export class TickHandler {
 	private readonly socketManager: SocketManager;

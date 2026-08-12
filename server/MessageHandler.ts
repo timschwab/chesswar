@@ -13,9 +13,10 @@ import { gameEngine } from "../common/settings.ts";
 import { Circle } from "../common/shapes/Circle.ts";
 import { ZeroVector } from "../common/shapes/Zero.ts";
 import { makeMove } from "./chess.ts";
+import { ServerPlayer } from "./CWServerState.ts";
 import { SocketManager } from "./SocketManager.ts";
 import { setCarrying } from "./spawn.ts";
-import { getState, ServerPlayer } from "./state.ts";
+import { getState } from "./state.ts";
 
 export class MessageHandler {
 	private readonly socket: SocketManager;

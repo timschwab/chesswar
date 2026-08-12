@@ -7,8 +7,8 @@ import { gameEngine } from "../common/settings.ts";
 import { Circle } from "../common/shapes/Circle.ts";
 import { Point } from "../common/shapes/Point.ts";
 import { ZeroVector } from "../common/shapes/Zero.ts";
+import { ServerPlayer } from "./CWServerState.ts";
 import { SocketManager } from "./SocketManager.ts";
-import { ServerPlayer } from "./state.ts";
 
 export function spawnPlayer(socket: SocketManager, player: ServerPlayer): void {
 	const role = gameEngine.startingRole;
