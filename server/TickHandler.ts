@@ -33,7 +33,9 @@ export class TickHandler {
 			this.tickAll();
 			const endTick = performance.now();
 			const tickMs = endTick - startTick;
-			getState().stats.tickMs = tickMs;
+			this.state.setStats({
+				tickMs
+			});
 			if (tickMs > 25) {
 				console.warn("Long tick warning: " + tickMs);
 			}
@@ -91,7 +93,7 @@ export class TickHandler {
 		// Broadcast stats
 		this.socketManager.sendAll({
 			type: ServerMessageTypes.STATS,
-			payload: state.stats
+			payload: this.state.getStats()
 		});
 	}
 

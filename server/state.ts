@@ -35,9 +35,6 @@ function newState(): ServerState {
 				[BriefingName.TWO]: null,
 				[BriefingName.THREE]: null
 			}
-		},
-		stats: {
-			tickMs: 0
 		}
 	};
 }

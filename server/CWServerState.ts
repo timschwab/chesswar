@@ -37,20 +37,27 @@ export interface ServerState {
 	allPlayers: Map<ChesswarId, ServerPlayer>;
 	[TeamName.BLUE]: TeamInfo;
 	[TeamName.RED]: TeamInfo;
-	stats: ServerStats;
 }
 
 export class CWServerState {
-	private victory: Optional<Victory> = Optional.empty();
-	private newGameCounter: number = Infinity;
+	private victory: Optional<Victory>;
+	private newGameCounter: number;
+	private stats: ServerStats;
 
 	constructor() {
-		//
+		this.victory = Optional.empty();
+		this.newGameCounter = Infinity;
+		this.stats = {
+			tickMs: 0
+		};
 	}
 
 	reset() {
 		this.victory = Optional.empty();
 		this.newGameCounter = Infinity;
+		this.stats = {
+			tickMs: 0
+		};
 	}
 
 	getVictory() {
@@ -74,5 +81,13 @@ export class CWServerState {
 		}
 
 		this.newGameCounter--;
+	}
+
+	getStats() {
+		return this.stats;
+	}
+
+	setStats(newStats: ServerStats) {
+		this.stats = newStats;
 	}
 }
