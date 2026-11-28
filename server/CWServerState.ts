@@ -4,6 +4,7 @@ import { CarryLoad } from "../common/data-types/carryLoad.ts";
 import { ChessBoard } from "../common/data-types/chess.ts";
 import { BriefingBundle } from "../common/data-types/facility.ts";
 import { ServerStats } from "../common/data-types/server.ts";
+import { gameEngine } from "../common/settings.ts";
 import { Circle } from "../common/shapes/Circle.ts";
 import { Vector } from "../common/shapes/Vector.ts";
 
@@ -38,11 +39,11 @@ export interface ServerState {
 	[TeamName.BLUE]: TeamInfo;
 	[TeamName.RED]: TeamInfo;
 	stats: ServerStats;
-	newGameCounter: number;
 }
 
 export class CWServerState {
 	private victory: Optional<Victory> = Optional.empty();
+	private newGameCounter: number = Infinity;
 
 	constructor() {
 		//
@@ -50,6 +51,11 @@ export class CWServerState {
 
 	reset() {
 		this.victory = Optional.empty();
+		this.newGameCounter = Infinity;
+	}
+
+	getVictory() {
+		return this.victory;
 	}
 
 	setVictory(newVictory: Victory) {
@@ -59,7 +65,15 @@ export class CWServerState {
 		}
 	}
 
-	getVictory() {
-		return this.victory;
+	getNewGameCounter() {
+		return this.newGameCounter;
+	}
+
+	decrementNewGameCounter() {
+		if (this.newGameCounter === Infinity) {
+			this.newGameCounter = gameEngine.newGameTicks;
+		}
+
+		this.newGameCounter--;
 	}
 }

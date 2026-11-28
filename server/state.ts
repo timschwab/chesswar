@@ -39,8 +39,7 @@ function newState(): ServerState {
 		},
 		stats: {
 			tickMs: 0
-		},
-		newGameCounter: Infinity
+		}
 	};
 }
 

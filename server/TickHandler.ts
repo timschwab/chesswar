@@ -44,7 +44,7 @@ export class TickHandler {
 	}
 
 	private tickAll() {
-		if (getState().newGameCounter === 0) {
+		if (this.state.getNewGameCounter() === 0) {
 			this.resetGame();
 		}
 		const state = getState();
@@ -55,7 +55,7 @@ export class TickHandler {
 		if (this.state.getVictory().isEmpty()) {
 			this.tickVictory();
 		} else {
-			this.tickNewGame();
+			this.state.decrementNewGameCounter();
 		}
 
 		// Broadcast state to everyone
@@ -63,7 +63,7 @@ export class TickHandler {
 		const payload = {
 			players: playerList.map(this.serverPlayerToClientPlayer),
 			victory: this.state.getVictory().serialize(),
-			newGameCounter: state.newGameCounter
+			newGameCounter: this.state.getNewGameCounter()
 		};
 
 		this.socketManager.sendAll({
@@ -425,14 +425,5 @@ export class TickHandler {
 		}
 
 		return false;
-	}
-
-	private tickNewGame(): void {
-		const state = getState();
-		if (state.newGameCounter == Infinity) {
-			state.newGameCounter = gameEngine.newGameTicks;
-		}
-
-		state.newGameCounter--;
 	}
 }
