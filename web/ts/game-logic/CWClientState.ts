@@ -14,7 +14,7 @@ export class CWClientState {
 	private teamInfo: Optional<TeamMessagePayload> = Optional.empty();
 	private carrying: CarryingMessagePayload = EMPTY_CARRY_LOAD;
 	private ui: ChesswarUiState = new ChesswarUiState();
-	private victory: Victory = null;
+	private victory: Optional<Victory> = Optional.empty();
 	private newGameCounter: number = Infinity;
 
 	setSelfId(id: string) {
@@ -25,7 +25,7 @@ export class CWClientState {
 		return this.selfPlayer;
 	}
 
-	setStateFromServer(allPlayers: ClientPlayer[], victory: Victory, newGameCounter: number) {
+	setStateFromServer(allPlayers: ClientPlayer[], victory: Optional<Victory>, newGameCounter: number) {
 		// Stop if we haven't received our id yet
 		if (this.selfId.isEmpty()) {
 			return;

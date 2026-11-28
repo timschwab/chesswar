@@ -10,7 +10,7 @@ import { Circle } from "../common/shapes/Circle.ts";
 import { Point } from "../common/shapes/Point.ts";
 import { Vector } from "../common/shapes/Vector.ts";
 import { ZeroVector } from "../common/shapes/Zero.ts";
-import { ServerPlayer } from "./CWServerState.ts";
+import { CWServerState, ServerPlayer } from "./CWServerState.ts";
 import { EventHandler } from "./EventHandler.ts";
 import { SocketManager } from "./SocketManager.ts";
 import { spawnPlayer } from "./spawn.ts";
@@ -19,10 +19,12 @@ import { getState, resetState } from "./state.ts";
 export class TickHandler {
 	private readonly socketManager: SocketManager;
 	private readonly eventHandler: EventHandler;
+	private readonly state: CWServerState;
 
-	constructor(socketManager: SocketManager, eventHandler: EventHandler) {
+	constructor(socketManager: SocketManager, eventHandler: EventHandler, state: CWServerState) {
 		this.socketManager = socketManager;
 		this.eventHandler = eventHandler;
+		this.state = state;
 	}
 
 	tick() {
@@ -50,7 +52,7 @@ export class TickHandler {
 		this.tickPlayers();
 		this.tickTankKills();
 
-		if (state.victory == null) {
+		if (this.state.getVictory().isEmpty()) {
 			this.tickVictory();
 		} else {
 			this.tickNewGame();
@@ -60,7 +62,7 @@ export class TickHandler {
 		const playerList = Array.from(state.allPlayers.values());
 		const payload = {
 			players: playerList.map(this.serverPlayerToClientPlayer),
-			victory: state.victory,
+			victory: this.state.getVictory().serialize(),
 			newGameCounter: state.newGameCounter
 		};
 
@@ -111,6 +113,7 @@ export class TickHandler {
 		const playerIds = getState().allPlayers.keys();
 
 		// Reset state
+		this.state.reset();
 		resetState();
 
 		// Add all players
@@ -395,20 +398,19 @@ export class TickHandler {
 	}
 
 	private tickVictory() {
-		const state = getState();
 		const kings = {
 			[TeamName.BLUE]: this.kingExists(TeamName.BLUE),
 			[TeamName.RED]: this.kingExists(TeamName.RED)
 		};
 
 		if (kings[TeamName.BLUE] && kings[TeamName.RED]) {
-			state.victory = null;
+			// Do nothing
 		} else if (kings[TeamName.BLUE] && !kings[TeamName.RED]) {
-			state.victory = TeamName.BLUE;
+			this.state.setVictory(TeamName.BLUE);
 		} else if (!kings[TeamName.BLUE] && kings[TeamName.RED]) {
-			state.victory = TeamName.RED;
+			this.state.setVictory(TeamName.RED);
 		} else {
-			state.victory = "tie";
+			this.state.setVictory("tie");
 		}
 	}
 

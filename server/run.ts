@@ -1,10 +1,15 @@
 import { localApiServer } from "../common/settings.ts";
 import { ServerGame } from "./ServerGame.ts";
 
+console.log(Deno.version);
+
 const game = new ServerGame();
 game.start();
 
-function handler(req: Request): Response {
+Deno.serve({
+	port: localApiServer.port,
+	hostname: "0.0.0.0"
+}, (req) => {
 	const { pathname } = new URL(req.url);
 
 	if (pathname !== "/") {
@@ -20,11 +25,4 @@ function handler(req: Request): Response {
 	const { socket: sock, response } = Deno.upgradeWebSocket(req);
 	game.newConnection(sock);
 	return response;
-}
-
-console.log(Deno.version);
-
-Deno.serve({
-	port: localApiServer.port,
-	hostname: "0.0.0.0"
-}, handler);
+});

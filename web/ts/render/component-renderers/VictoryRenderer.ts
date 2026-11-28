@@ -1,3 +1,4 @@
+import { Optional } from "../../../../common/data-structures/Optional.ts";
 import { Victory } from "../../../../common/data-types/base.ts";
 import { rensets } from "../../../../common/settings.ts";
 import { Point } from "../../../../common/shapes/Point.ts";
@@ -27,7 +28,7 @@ export class VictoryRenderer implements UiComponentRenderer {
 		const screen = this.screen.get();
 
 		// Early return
-		if (victoryState === null) {
+		if (victoryState.isEmpty()) {
 			return;
 		}
 
@@ -62,14 +63,13 @@ export class VictoryRenderer implements UiComponentRenderer {
 		this.textRenderer.render([victoryText, newGameText]);
 	}
 
-	private victoryMessage(victory: Victory): string {
-		switch (victory) {
-			case null:
-				return "";
-			case "tie":
-				return "It's a tie!";
-			default:
-				return "Team " + victory + " wins!";
+	private victoryMessage(victory: Optional<Victory>): string {
+		if (victory.isEmpty()) {
+			return "";
+		} else if (victory.get() === "tie") {
+			return "It's a tie!";
+		} else {
+			return "Team " + victory.get() + " wins!";
 		}
 	}
 }

@@ -30,7 +30,7 @@ export enum PlayerAction {
 	REPORT_ESPIONAGE = "report-espionage"
 }
 
-export type Victory = null | TeamName | "tie";
+export type Victory = TeamName | "tie";
 
 export type MovementState = {
 	left: boolean;

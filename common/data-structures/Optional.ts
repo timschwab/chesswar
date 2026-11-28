@@ -23,6 +23,18 @@ export class Optional<T> {
 		}
 	}
 
+	static from<T>(serialized: SerializedOptional<T>): Optional<T> {
+		if (serialized.isPresent) {
+			if (serialized.value === undefined) {
+				throw "SerializedOptional with isPresent = true has an undefined value.";
+			} else {
+				return Optional.of(serialized.value);
+			}
+		} else {
+			return Optional.empty();
+		}
+	}
+
 	// Core functions
 	get(): T {
 		return this.delegate.get();
@@ -30,6 +42,10 @@ export class Optional<T> {
 
 	isPresent(): boolean {
 		return this.delegate.isPresent();
+	}
+
+	serialize(): SerializedOptional<T> {
+		return this.delegate.serialize();
 	}
 
 	// Utility functions
@@ -55,6 +71,7 @@ export class Optional<T> {
 interface OptionalDelegate<T> {
 	get: () => T;
 	isPresent: () => boolean;
+	serialize: () => SerializedOptional<T>;
 }
 
 class PresentOptional<T> implements OptionalDelegate<T> {
@@ -71,11 +88,29 @@ class PresentOptional<T> implements OptionalDelegate<T> {
 	isPresent() {
 		return true;
 	}
+
+	serialize() {
+		return {
+			isPresent: true,
+			value: this.value
+		};
+	}
 }
 
 const EMPTY_OPTIONAL: OptionalDelegate<never> = {
 	get: () => {
 		throw "Trying to get value on empty optional";
 	},
-	isPresent: () => false
+	isPresent: () => false,
+	serialize: () => {
+		return {
+			isPresent: false,
+			value: undefined
+		};
+	}
 };
+
+export interface SerializedOptional<T> {
+	isPresent: boolean;
+	value: undefined | T;
+}

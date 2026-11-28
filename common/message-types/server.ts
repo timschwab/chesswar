@@ -1,3 +1,4 @@
+import { SerializedOptional } from "../data-structures/Optional.ts";
 import { ChesswarId, DeathCause, PlayerAction, Victory } from "../data-types/base.ts";
 import { CarryLoad } from "../data-types/carryLoad.ts";
 import { ChessBoard } from "../data-types/chess.ts";
@@ -24,7 +25,7 @@ export type PlayerInitMessage = AbstractMessage<ServerMessageTypes.PLAYER_INIT, 
 
 export interface StateMessagePayload {
 	players: SerializedClientPlayer[];
-	victory: Victory;
+	victory: SerializedOptional<Victory>;
 	newGameCounter: number;
 }
 export type StateMessage = AbstractMessage<ServerMessageTypes.STATE, StateMessagePayload>;

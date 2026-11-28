@@ -14,6 +14,7 @@ import { deserializeClientPlayer } from "./ClientPlayer.ts";
 import { PingManager } from "./PingManager.ts";
 import { GameStats } from "./GameStats.ts";
 import { CWClientState } from "./CWClientState.ts";
+import { Optional } from "../../../common/data-structures/Optional.ts";
 
 export class MessageHandler {
 	private readonly state: CWClientState;
@@ -60,8 +61,9 @@ export class MessageHandler {
 	}
 
 	private handleState(payload: StateMessagePayload) {
-		const deserialized = payload.players.map(deserializeClientPlayer);
-		this.state.setStateFromServer(deserialized, payload.victory, payload.newGameCounter);
+		const deserializedPlayers = payload.players.map(deserializeClientPlayer);
+		const deserializedVictory = Optional.from(payload.victory);
+		this.state.setStateFromServer(deserializedPlayers, deserializedVictory, payload.newGameCounter);
 		this.statsManager.recordPlayersOnline(payload.players.length);
 	}
 

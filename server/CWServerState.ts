@@ -1,3 +1,4 @@
+import { Optional } from "../common/data-structures/Optional.ts";
 import { ChesswarId, MovementState, PlayerAction, PlayerRole, TeamName, Victory } from "../common/data-types/base.ts";
 import { CarryLoad } from "../common/data-types/carryLoad.ts";
 import { ChessBoard } from "../common/data-types/chess.ts";
@@ -32,7 +33,6 @@ interface TeamInfo {
 
 export interface ServerState {
 	count: number;
-	victory: Victory;
 	realBoard: ChessBoard;
 	allPlayers: Map<ChesswarId, ServerPlayer>;
 	[TeamName.BLUE]: TeamInfo;
@@ -42,5 +42,24 @@ export interface ServerState {
 }
 
 export class CWServerState {
-	//
+	private victory: Optional<Victory> = Optional.empty();
+
+	constructor() {
+		//
+	}
+
+	reset() {
+		this.victory = Optional.empty();
+	}
+
+	setVictory(newVictory: Victory) {
+		// Don't change victory once it has been set
+		if (this.victory.isEmpty()) {
+			this.victory = Optional.of(newVictory);
+		}
+	}
+
+	getVictory() {
+		return this.victory;
+	}
 }
