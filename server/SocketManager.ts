@@ -3,6 +3,7 @@ import { Hook, HookFunc } from "../common/data-structures/Hook.ts";
 import { ChesswarId } from "../common/data-types/base.ts";
 import { ClientMessage, ClientMessageWithId } from "../common/message-types/client.ts";
 import { ServerMessage } from "../common/message-types/server.ts";
+import { SerDe } from "../common/message-types/SerDe.ts";
 
 enum SocketEvent {
 	OPEN = "open",
@@ -37,7 +38,7 @@ export class SocketManager {
 		console.log(`--- ${id}: ${SocketEvent.MESSAGE} ---`);
 		console.log(str);
 
-		const message = JSON.parse(str) as ClientMessage;
+		const message: ClientMessage = SerDe.deserialize(str);
 		const messageWithId = { ...message, id };
 		this.messageHook.run(messageWithId);
 	}
@@ -60,19 +61,19 @@ export class SocketManager {
 	}
 
 	sendAll(message: ServerMessage) {
-		const str = JSON.stringify(message);
+		const str = SerDe.serialize(message);
 		for (const socket of this.sockets.values()) {
 			this.safeSend(socket, str);
 		}
 	}
 
 	sendBulk(ids: ChesswarId[], message: ServerMessage) {
-		const str = JSON.stringify(message);
+		const str = SerDe.serialize(message);
 		ids.map((id) => this.getSocket(id)).forEach((socket) => this.safeSend(socket, str));
 	}
 
 	sendOne(id: ChesswarId, message: ServerMessage) {
-		const str = JSON.stringify(message);
+		const str = SerDe.serialize(message);
 		const socket = this.getSocket(id);
 		this.safeSend(socket, str);
 	}

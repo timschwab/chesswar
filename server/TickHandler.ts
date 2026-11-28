@@ -63,7 +63,7 @@ export class TickHandler {
 		// Broadcast state to everyone
 		const payload = {
 			players: this.state.getAllPlayers().map(this.serverPlayerToClientPlayer),
-			victory: this.state.getVictory().serialize(),
+			victory: this.state.getVictory(),
 			newGameCounter: this.state.getNewGameCounter()
 		};
 
@@ -76,10 +76,11 @@ export class TickHandler {
 		for (const name of Object.values(TeamName)) {
 			const team = state[name];
 			const teamPlayerIds = this.state.getTeamPlayerIds(name);
+			const briefings = this.state.getTeamBriefings(name);
 			const teamPayload: TeamMessagePayload = {
 				board: team.teamBoard,
-				briefings: team.briefings,
-				enemyBriefings: team.enemyBriefings
+				briefings: briefings.briefings,
+				enemyBriefings: briefings.enemyBriefings
 			};
 			const teamMessage: TeamMessage = {
 				type: ServerMessageTypes.TEAM,

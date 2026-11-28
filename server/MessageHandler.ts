@@ -13,16 +13,18 @@ import { gameEngine } from "../common/settings.ts";
 import { Circle } from "../common/shapes/Circle.ts";
 import { ZeroVector } from "../common/shapes/Zero.ts";
 import { makeMove } from "./chess.ts";
-import { ServerPlayer } from "./CWServerState.ts";
+import { CWServerState, ServerPlayer } from "./CWServerState.ts";
 import { SocketManager } from "./SocketManager.ts";
 import { setCarrying } from "./spawn.ts";
 import { getState } from "./state.ts";
 
 export class MessageHandler {
 	private readonly socket: SocketManager;
+	private readonly state: CWServerState;
 
-	constructor(socket: SocketManager) {
+	constructor(socket: SocketManager, state: CWServerState) {
 		this.socket = socket;
+		this.state = state;
 	}
 
 	handleMessage(player: ServerPlayer, message: ClientMessage) {
@@ -75,17 +77,17 @@ export class MessageHandler {
 			if (briefing == null) {
 				throw new Error("Couldn't find the briefing");
 			} else {
-				const briefingMove = state[player.team].briefings[briefing];
+				const briefingMove = this.state.getTeamBriefings(player.team).briefings[briefing];
 				let carryLoad: CarryLoad;
-				if (briefingMove == null) {
+				if (briefingMove.isPresent()) {
 					carryLoad = {
-						type: CarryLoadType.EMPTY,
-						load: null
+						type: CarryLoadType.ORDERS,
+						load: briefingMove.get()
 					};
 				} else {
 					carryLoad = {
-						type: CarryLoadType.ORDERS,
-						load: briefingMove
+						type: CarryLoadType.EMPTY,
+						load: null
 					};
 				}
 
@@ -127,7 +129,7 @@ export class MessageHandler {
 			const oppositeTeam = player.team == TeamName.BLUE ? TeamName.RED : TeamName.BLUE;
 			const load: CarryLoad = {
 				type: CarryLoadType.ESPIONAGE,
-				load: structuredClone(state[oppositeTeam].briefings)
+				load: structuredClone(this.state.getTeamBriefings(oppositeTeam).briefings)
 			};
 			setCarrying(this.socket, player, load);
 			this.socket.sendOne(player.id, {
@@ -136,7 +138,7 @@ export class MessageHandler {
 			});
 		} else if (player.actionOption === PlayerAction.REPORT_ESPIONAGE) {
 			if (player.carrying.type == CarryLoadType.ESPIONAGE) {
-				state[player.team].enemyBriefings = player.carrying.load;
+				this.state.setTeamEnemyBriefings(player.team, player.carrying.load);
 				setCarrying(this.socket, player, null);
 			}
 			this.socket.sendOne(player.id, {
@@ -177,8 +179,6 @@ export class MessageHandler {
 	}
 
 	private generalOrders(player: ServerPlayer, payload: GeneralOrdersMessagePayload) {
-		const state = getState();
-
 		// Make sure they don't try to be cheatin
 		if (player.role !== PlayerRole.GENERAL) {
 			return;
@@ -187,7 +187,7 @@ export class MessageHandler {
 		}
 
 		const { briefing, move } = payload;
-		state[player.team].briefings[briefing] = move;
+		this.state.setTeamBriefing(player.team, briefing, move);
 	}
 
 	private pong(playerId: ChesswarId) {

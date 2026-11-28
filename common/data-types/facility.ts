@@ -1,3 +1,4 @@
+import { Optional } from "../data-structures/Optional.ts";
 import { ChessMove } from "./chess.ts";
 
 export enum BriefingName {
@@ -7,30 +8,22 @@ export enum BriefingName {
 }
 
 export interface BriefingBundle {
-	[BriefingName.ONE]: ChessMove | null;
-	[BriefingName.TWO]: ChessMove | null;
-	[BriefingName.THREE]: ChessMove | null;
-}
-
-export function emptyBriefingBundle(): BriefingBundle {
-	return {
-		[BriefingName.ONE]: null,
-		[BriefingName.TWO]: null,
-		[BriefingName.THREE]: null
-	};
+	[BriefingName.ONE]: Optional<ChessMove>;
+	[BriefingName.TWO]: Optional<ChessMove>;
+	[BriefingName.THREE]: Optional<ChessMove>;
 }
 
 export function briefingBundleMoveList(bundle: BriefingBundle): ChessMove[] {
 	const moves = [];
 
-	if (bundle[BriefingName.ONE]) {
-		moves.push(bundle[BriefingName.ONE]);
+	if (bundle[BriefingName.ONE].isPresent()) {
+		moves.push(bundle[BriefingName.ONE].get());
 	}
-	if (bundle[BriefingName.TWO]) {
-		moves.push(bundle[BriefingName.TWO]);
+	if (bundle[BriefingName.TWO].isPresent()) {
+		moves.push(bundle[BriefingName.TWO].get());
 	}
-	if (bundle[BriefingName.THREE]) {
-		moves.push(bundle[BriefingName.THREE]);
+	if (bundle[BriefingName.THREE].isPresent()) {
+		moves.push(bundle[BriefingName.THREE].get());
 	}
 
 	return moves;

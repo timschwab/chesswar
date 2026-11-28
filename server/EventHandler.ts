@@ -11,13 +11,13 @@ import { spawnPlayer } from "./spawn.ts";
 
 export class EventHandler {
 	private readonly socketManager: SocketManager;
-	private readonly messageHandler: MessageHandler;
 	private readonly state: CWServerState;
+	private readonly messageHandler: MessageHandler;
 
 	constructor(socketManager: SocketManager, state: CWServerState) {
 		this.socketManager = socketManager;
-		this.messageHandler = new MessageHandler(this.socketManager);
 		this.state = state;
+		this.messageHandler = new MessageHandler(this.socketManager, this.state);
 	}
 
 	addPlayer(id: string): void {

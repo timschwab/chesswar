@@ -1,5 +1,4 @@
 import { TeamName } from "../common/data-types/base.ts";
-import { BriefingName } from "../common/data-types/facility.ts";
 import { newBoard, newChess960Configuration } from "./chess.ts";
 import { ServerState } from "./CWServerState.ts";
 
@@ -8,30 +7,10 @@ function newState(): ServerState {
 	return {
 		realBoard: newBoard(positions),
 		[TeamName.BLUE]: {
-			teamBoard: newBoard(positions),
-			briefings: {
-				[BriefingName.ONE]: null,
-				[BriefingName.TWO]: null,
-				[BriefingName.THREE]: null
-			},
-			enemyBriefings: {
-				[BriefingName.ONE]: null,
-				[BriefingName.TWO]: null,
-				[BriefingName.THREE]: null
-			}
+			teamBoard: newBoard(positions)
 		},
 		[TeamName.RED]: {
-			teamBoard: newBoard(positions),
-			briefings: {
-				[BriefingName.ONE]: null,
-				[BriefingName.TWO]: null,
-				[BriefingName.THREE]: null
-			},
-			enemyBriefings: {
-				[BriefingName.ONE]: null,
-				[BriefingName.TWO]: null,
-				[BriefingName.THREE]: null
-			}
+			teamBoard: newBoard(positions)
 		}
 	};
 }

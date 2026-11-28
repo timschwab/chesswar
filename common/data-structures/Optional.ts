@@ -1,8 +1,40 @@
+import { SerDePlugin } from "../message-types/SerDePlugin.ts";
+
 export class Optional<T> {
 	private readonly delegate: OptionalDelegate<T>;
 
 	private constructor(delegate: OptionalDelegate<T>) {
 		this.delegate = delegate;
+	}
+
+	// Serialization and deserialization
+	static serde(): SerDePlugin {
+		// The goal is to have optionals serialize to something that looks like {__optional__: <value | null>}
+
+		const jsonPrefix = "__optional__";
+		const replacer = (_key: string, value: unknown) => {
+			if (value instanceof Optional) {
+				return {
+					[jsonPrefix]: value.isPresent() ? value.get() : null
+				};
+			} else {
+				return value;
+			}
+		};
+		const reviver = (_key: string, value: unknown) => {
+			if (
+				typeof value === "object" && // It's an object
+				value !== null && // `typeof null` === "object", lol
+				jsonPrefix in value && // It's an optional object
+				Object.keys(value).length === 1 // It's not _not_ an optional object
+			) {
+				return Optional.ofNullable(value[jsonPrefix]);
+			} else {
+				return value;
+			}
+		};
+
+		return { replacer, reviver };
 	}
 
 	// Static constructors
@@ -23,18 +55,6 @@ export class Optional<T> {
 		}
 	}
 
-	static from<T>(serialized: SerializedOptional<T>): Optional<T> {
-		if (serialized.isPresent) {
-			if (serialized.value === undefined) {
-				throw "SerializedOptional with isPresent = true has an undefined value.";
-			} else {
-				return Optional.of(serialized.value);
-			}
-		} else {
-			return Optional.empty();
-		}
-	}
-
 	// Core functions
 	get(): T {
 		return this.delegate.get();
@@ -42,10 +62,6 @@ export class Optional<T> {
 
 	isPresent(): boolean {
 		return this.delegate.isPresent();
-	}
-
-	serialize(): SerializedOptional<T> {
-		return this.delegate.serialize();
 	}
 
 	// Utility functions
@@ -71,7 +87,6 @@ export class Optional<T> {
 interface OptionalDelegate<T> {
 	get: () => T;
 	isPresent: () => boolean;
-	serialize: () => SerializedOptional<T>;
 }
 
 class PresentOptional<T> implements OptionalDelegate<T> {
@@ -88,29 +103,11 @@ class PresentOptional<T> implements OptionalDelegate<T> {
 	isPresent() {
 		return true;
 	}
-
-	serialize() {
-		return {
-			isPresent: true,
-			value: this.value
-		};
-	}
 }
 
 const EMPTY_OPTIONAL: OptionalDelegate<never> = {
 	get: () => {
 		throw "Trying to get value on empty optional";
 	},
-	isPresent: () => false,
-	serialize: () => {
-		return {
-			isPresent: false,
-			value: undefined
-		};
-	}
+	isPresent: () => false
 };
-
-export interface SerializedOptional<T> {
-	isPresent: boolean;
-	value: undefined | T;
-}

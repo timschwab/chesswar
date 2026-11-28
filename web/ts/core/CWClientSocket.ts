@@ -1,5 +1,6 @@
 import { Hook, HookFunc } from "../../../common/data-structures/Hook.ts";
 import { ClientMessage } from "../../../common/message-types/client.ts";
+import { SerDe } from "../../../common/message-types/SerDe.ts";
 import { ServerMessage } from "../../../common/message-types/server.ts";
 import { CWEnvironment } from "./CWEnvironment.ts";
 
@@ -28,7 +29,7 @@ export class CWClientSocket {
 	private socketMessage(event: MessageEvent) {
 		const data = event.data;
 		const str = data.toString();
-		const message = JSON.parse(str) as ServerMessage;
+		const message: ServerMessage = SerDe.deserialize(str);
 
 		this.messageHook.run(message);
 	}
@@ -52,7 +53,7 @@ export class CWClientSocket {
 		}
 
 		// Serialize message
-		const messageString = JSON.stringify(message);
+		const messageString = SerDe.serialize(message);
 
 		// Attempt to send message
 		try {

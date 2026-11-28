@@ -1,8 +1,8 @@
 import { Optional } from "../common/data-structures/Optional.ts";
 import { ChesswarId, MovementState, PlayerAction, PlayerRole, TeamName, Victory } from "../common/data-types/base.ts";
 import { CarryLoad } from "../common/data-types/carryLoad.ts";
-import { ChessBoard } from "../common/data-types/chess.ts";
-import { BriefingBundle } from "../common/data-types/facility.ts";
+import { ChessBoard, ChessMove } from "../common/data-types/chess.ts";
+import { BriefingBundle, BriefingName } from "../common/data-types/facility.ts";
 import { ServerStats } from "../common/data-types/server.ts";
 import { gameEngine } from "../common/settings.ts";
 import { Circle } from "../common/shapes/Circle.ts";
@@ -27,8 +27,6 @@ export interface ServerPlayer {
 
 interface TeamInfo {
 	teamBoard: ChessBoard;
-	briefings: BriefingBundle;
-	enemyBriefings: BriefingBundle;
 }
 
 export interface ServerState {
@@ -39,6 +37,8 @@ export interface ServerState {
 
 interface TeamInfoMigrated {
 	teamPlayers: Map<ChesswarId, ServerPlayer>;
+	briefings: BriefingBundle;
+	enemyBriefings: BriefingBundle;
 }
 
 interface TeamState {
@@ -61,12 +61,8 @@ export class CWServerState {
 		};
 		this.allPlayers = new Map();
 		this.teams = {
-			[TeamName.BLUE]: {
-				teamPlayers: new Map()
-			},
-			[TeamName.RED]: {
-				teamPlayers: new Map()
-			}
+			[TeamName.BLUE]: this.emptyTeamInfo(),
+			[TeamName.RED]: this.emptyTeamInfo()
 		};
 	}
 
@@ -74,8 +70,24 @@ export class CWServerState {
 		this.victory = Optional.empty();
 		this.newGameCounter = Infinity;
 		this.allPlayers.clear();
-		this.teams[TeamName.BLUE].teamPlayers.clear();
-		this.teams[TeamName.RED].teamPlayers.clear();
+		this.teams[TeamName.BLUE] = this.emptyTeamInfo();
+		this.teams[TeamName.RED] = this.emptyTeamInfo();
+	}
+
+	private emptyTeamInfo(): TeamInfoMigrated {
+		return {
+			teamPlayers: new Map(),
+			briefings: {
+				[BriefingName.ONE]: Optional.empty(),
+				[BriefingName.TWO]: Optional.empty(),
+				[BriefingName.THREE]: Optional.empty()
+			},
+			enemyBriefings: {
+				[BriefingName.ONE]: Optional.empty(),
+				[BriefingName.TWO]: Optional.empty(),
+				[BriefingName.THREE]: Optional.empty()
+			}
+		};
 	}
 
 	getVictory() {
@@ -140,5 +152,20 @@ export class CWServerState {
 
 		this.allPlayers.delete(id);
 		this.teams[player.team].teamPlayers.delete(player.id);
+	}
+
+	getTeamBriefings(team: TeamName) {
+		return {
+			briefings: this.teams[team].briefings,
+			enemyBriefings: this.teams[team].enemyBriefings
+		};
+	}
+
+	setTeamBriefing(team: TeamName, briefing: BriefingName, move: ChessMove) {
+		this.teams[team].briefings[briefing] = Optional.of(move);
+	}
+
+	setTeamEnemyBriefings(team: TeamName, enemyBriefings: BriefingBundle) {
+		this.teams[team].enemyBriefings = enemyBriefings;
 	}
 }
