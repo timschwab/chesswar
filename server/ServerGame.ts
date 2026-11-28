@@ -13,7 +13,7 @@ export class ServerGame {
 	constructor() {
 		this.state = new CWServerState();
 		this.socketManager = new SocketManager();
-		this.eventHandler = new EventHandler(this.socketManager);
+		this.eventHandler = new EventHandler(this.socketManager, this.state);
 		this.tickHandler = new TickHandler(this.socketManager, this.eventHandler, this.state);
 	}
 

@@ -4,7 +4,7 @@ import { ClientMessageWithId } from "../common/message-types/client.ts";
 import { ServerMessageTypes } from "../common/message-types/server.ts";
 import { randomChoose } from "../common/random.ts";
 import { ZeroCircle, ZeroVector } from "../common/shapes/Zero.ts";
-import { ServerPlayer } from "./CWServerState.ts";
+import { CWServerState, ServerPlayer } from "./CWServerState.ts";
 import { MessageHandler } from "./MessageHandler.ts";
 import { SocketManager } from "./SocketManager.ts";
 import { spawnPlayer } from "./spawn.ts";
@@ -13,10 +13,12 @@ import { getState } from "./state.ts";
 export class EventHandler {
 	private readonly socketManager: SocketManager;
 	private readonly messageHandler: MessageHandler;
+	private readonly state: CWServerState;
 
-	constructor(socketManager: SocketManager) {
+	constructor(socketManager: SocketManager, state: CWServerState) {
 		this.socketManager = socketManager;
 		this.messageHandler = new MessageHandler(this.socketManager);
+		this.state = state;
 	}
 
 	addPlayer(id: string): void {
@@ -47,7 +49,7 @@ export class EventHandler {
 
 		spawnPlayer(this.socketManager, newPlayer);
 
-		state.allPlayers.set(id, newPlayer);
+		this.state.addPlayer(newPlayer);
 		state[team].playerMap.set(id, newPlayer);
 
 		this.socketManager.sendOne(id, {
@@ -73,27 +75,13 @@ export class EventHandler {
 
 	removePlayer(id: string): void {
 		const state = getState();
-		try {
-			const player = this.getPlayer(id);
-			state.allPlayers.delete(id);
-			state[player.team].playerMap.delete(id);
-		} catch (err) {
-			console.error(err);
-		}
+		const player = this.state.getOnePlayer(id);
+		this.state.removePlayer(id);
+		state[player.team].playerMap.delete(id);
 	}
 
 	receiveMessage(message: ClientMessageWithId): void {
-		const player = this.getPlayer(message.id);
+		const player = this.state.getOnePlayer(message.id);
 		this.messageHandler.handleMessage(player, message);
-	}
-
-	private getPlayer(id: string): ServerPlayer {
-		const state = getState();
-		const player = state.allPlayers.get(id);
-		if (player) {
-			return player;
-		} else {
-			throw new ReferenceError("Could not find player: " + id);
-		}
 	}
 }

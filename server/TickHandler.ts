@@ -61,9 +61,8 @@ export class TickHandler {
 		}
 
 		// Broadcast state to everyone
-		const playerList = Array.from(state.allPlayers.values());
 		const payload = {
-			players: playerList.map(this.serverPlayerToClientPlayer),
+			players: this.state.getAllPlayers().map(this.serverPlayerToClientPlayer),
 			victory: this.state.getVictory().serialize(),
 			newGameCounter: this.state.getNewGameCounter()
 		};
@@ -110,20 +109,20 @@ export class TickHandler {
 
 	private resetGame() {
 		// Store player IDs
-		const playerIds = getState().allPlayers.keys();
+		const playerIds = this.state.getAllPlayerIds();
 
 		// Reset state
 		this.state.reset();
 		resetState();
 
-		// Add all players
+		// Add back all players
 		for (const playerId of playerIds) {
 			this.eventHandler.addPlayer(playerId);
 		}
 	}
 
 	private tickPlayers() {
-		for (const player of getState().allPlayers.values()) {
+		for (const player of this.state.getAllPlayers()) {
 			if (player.deathCounter > 0) {
 				this.moveDeathCounter(player);
 			} else {
@@ -319,7 +318,6 @@ export class TickHandler {
 	}
 
 	private tickTankKills() {
-		const state = getState();
 		// Should optimize this functions at some point probably. Simple-ish optimization would be
 		// separating the map into several sectors and only consider the players in that sector or the
 		// neighboring ones. But so far I haven't seen a problem.
@@ -330,7 +328,7 @@ export class TickHandler {
 		const redTanks: ServerPlayer[] = [];
 		const redOthers: ServerPlayer[] = [];
 
-		for (const player of state.allPlayers.values()) {
+		for (const player of this.state.getAllPlayers()) {
 			if (player.team == TeamName.BLUE) {
 				if (player.role == PlayerRole.TANK) {
 					blueTanks.push(player);

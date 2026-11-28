@@ -7,7 +7,6 @@ function newState(): ServerState {
 	const positions = newChess960Configuration();
 	return {
 		realBoard: newBoard(positions),
-		allPlayers: new Map<ChesswarId, ServerPlayer>(),
 		[TeamName.BLUE]: {
 			playerMap: new Map<ChesswarId, ServerPlayer>(),
 			teamBoard: newBoard(positions),

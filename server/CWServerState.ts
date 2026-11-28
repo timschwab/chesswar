@@ -34,7 +34,6 @@ interface TeamInfo {
 
 export interface ServerState {
 	realBoard: ChessBoard;
-	allPlayers: Map<ChesswarId, ServerPlayer>;
 	[TeamName.BLUE]: TeamInfo;
 	[TeamName.RED]: TeamInfo;
 }
@@ -43,6 +42,7 @@ export class CWServerState {
 	private victory: Optional<Victory>;
 	private newGameCounter: number;
 	private stats: ServerStats;
+	private allPlayers: Map<ChesswarId, ServerPlayer>;
 
 	constructor() {
 		this.victory = Optional.empty();
@@ -50,14 +50,13 @@ export class CWServerState {
 		this.stats = {
 			tickMs: 0
 		};
+		this.allPlayers = new Map();
 	}
 
 	reset() {
 		this.victory = Optional.empty();
 		this.newGameCounter = Infinity;
-		this.stats = {
-			tickMs: 0
-		};
+		this.allPlayers.clear();
 	}
 
 	getVictory() {
@@ -89,5 +88,30 @@ export class CWServerState {
 
 	setStats(newStats: ServerStats) {
 		this.stats = newStats;
+	}
+
+	getAllPlayers(): ServerPlayer[] {
+		return Array.from(this.allPlayers.values());
+	}
+
+	getAllPlayerIds(): ChesswarId[] {
+		return Array.from(this.allPlayers.keys());
+	}
+
+	getOnePlayer(id: ChesswarId): ServerPlayer {
+		const player = this.allPlayers.get(id);
+		if (player === undefined) {
+			throw "Could not find player with id: " + id;
+		} else {
+			return player;
+		}
+	}
+
+	addPlayer(newPlayer: ServerPlayer) {
+		this.allPlayers.set(newPlayer.id, newPlayer);
+	}
+
+	removePlayer(id: ChesswarId) {
+		this.allPlayers.delete(id);
 	}
 }
