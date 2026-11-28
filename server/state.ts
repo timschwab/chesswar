@@ -6,7 +6,6 @@ import { ServerPlayer, ServerState } from "./CWServerState.ts";
 function newState(): ServerState {
 	const positions = newChess960Configuration();
 	return {
-		count: 0,
 		realBoard: newBoard(positions),
 		allPlayers: new Map<ChesswarId, ServerPlayer>(),
 		[TeamName.BLUE]: {

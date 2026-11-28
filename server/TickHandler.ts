@@ -93,8 +93,6 @@ export class TickHandler {
 			type: ServerMessageTypes.STATS,
 			payload: state.stats
 		});
-
-		state.count++;
 	}
 
 	private serverPlayerToClientPlayer(player: ServerPlayer): SerializedClientPlayer {

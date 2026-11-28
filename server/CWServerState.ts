@@ -33,7 +33,6 @@ interface TeamInfo {
 }
 
 export interface ServerState {
-	count: number;
 	realBoard: ChessBoard;
 	allPlayers: Map<ChesswarId, ServerPlayer>;
 	[TeamName.BLUE]: TeamInfo;
