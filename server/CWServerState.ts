@@ -26,7 +26,6 @@ export interface ServerPlayer {
 }
 
 interface TeamInfo {
-	playerMap: Map<ChesswarId, ServerPlayer>;
 	teamBoard: ChessBoard;
 	briefings: BriefingBundle;
 	enemyBriefings: BriefingBundle;
@@ -38,11 +37,21 @@ export interface ServerState {
 	[TeamName.RED]: TeamInfo;
 }
 
+interface TeamInfoMigrated {
+	teamPlayers: Map<ChesswarId, ServerPlayer>;
+}
+
+interface TeamState {
+	[TeamName.BLUE]: TeamInfoMigrated;
+	[TeamName.RED]: TeamInfoMigrated;
+}
+
 export class CWServerState {
 	private victory: Optional<Victory>;
 	private newGameCounter: number;
 	private stats: ServerStats;
 	private allPlayers: Map<ChesswarId, ServerPlayer>;
+	private teams: TeamState;
 
 	constructor() {
 		this.victory = Optional.empty();
@@ -51,12 +60,22 @@ export class CWServerState {
 			tickMs: 0
 		};
 		this.allPlayers = new Map();
+		this.teams = {
+			[TeamName.BLUE]: {
+				teamPlayers: new Map()
+			},
+			[TeamName.RED]: {
+				teamPlayers: new Map()
+			}
+		};
 	}
 
 	reset() {
 		this.victory = Optional.empty();
 		this.newGameCounter = Infinity;
 		this.allPlayers.clear();
+		this.teams[TeamName.BLUE].teamPlayers.clear();
+		this.teams[TeamName.RED].teamPlayers.clear();
 	}
 
 	getVictory() {
@@ -98,6 +117,10 @@ export class CWServerState {
 		return Array.from(this.allPlayers.keys());
 	}
 
+	getTeamPlayerIds(team: TeamName): ChesswarId[] {
+		return Array.from(this.teams[team].teamPlayers.keys());
+	}
+
 	getOnePlayer(id: ChesswarId): ServerPlayer {
 		const player = this.allPlayers.get(id);
 		if (player === undefined) {
@@ -109,9 +132,13 @@ export class CWServerState {
 
 	addPlayer(newPlayer: ServerPlayer) {
 		this.allPlayers.set(newPlayer.id, newPlayer);
+		this.teams[newPlayer.team].teamPlayers.set(newPlayer.id, newPlayer);
 	}
 
 	removePlayer(id: ChesswarId) {
+		const player = this.getOnePlayer(id);
+
 		this.allPlayers.delete(id);
+		this.teams[player.team].teamPlayers.delete(player.id);
 	}
 }

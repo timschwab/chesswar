@@ -72,10 +72,10 @@ export class TickHandler {
 			payload: payload
 		});
 
-		// Broadcast team state to each team. Not really necessary to send every tick.
+		// Broadcast team state to each team. Not really necessary to send every tick, but doing it anyways because it is tiny.
 		for (const name of Object.values(TeamName)) {
 			const team = state[name];
-			const teamPlayerIds = Array.from(team.playerMap.values()).map((player) => player.id);
+			const teamPlayerIds = this.state.getTeamPlayerIds(name);
 			const teamPayload: TeamMessagePayload = {
 				board: team.teamBoard,
 				briefings: team.briefings,

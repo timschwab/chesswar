@@ -8,7 +8,6 @@ import { CWServerState, ServerPlayer } from "./CWServerState.ts";
 import { MessageHandler } from "./MessageHandler.ts";
 import { SocketManager } from "./SocketManager.ts";
 import { spawnPlayer } from "./spawn.ts";
-import { getState } from "./state.ts";
 
 export class EventHandler {
 	private readonly socketManager: SocketManager;
@@ -22,7 +21,6 @@ export class EventHandler {
 	}
 
 	addPlayer(id: string): void {
-		const state = getState();
 		const team = this.newPlayerTeam();
 		const newPlayer: ServerPlayer = {
 			id,
@@ -50,7 +48,6 @@ export class EventHandler {
 		spawnPlayer(this.socketManager, newPlayer);
 
 		this.state.addPlayer(newPlayer);
-		state[team].playerMap.set(id, newPlayer);
 
 		this.socketManager.sendOne(id, {
 			type: ServerMessageTypes.PLAYER_INIT,
@@ -62,22 +59,20 @@ export class EventHandler {
 
 	// Add them to the team with fewer players, or random team if the teams are equal
 	private newPlayerTeam(): TeamName {
-		const state = getState();
-		if (state[TeamName.BLUE].playerMap.size > state[TeamName.RED].playerMap.size) {
+		const blueTeamSize = this.state.getTeamPlayerIds(TeamName.BLUE).length;
+		const redTeamSize = this.state.getTeamPlayerIds(TeamName.RED).length;
+		if (blueTeamSize > redTeamSize) {
 			return TeamName.RED;
-		} else if (state[TeamName.BLUE].playerMap.size < state[TeamName.RED].playerMap.size) {
+		} else if (blueTeamSize < redTeamSize) {
 			return TeamName.BLUE;
 		} else {
-			// Equal numbers of blue and red
+			// Equal numbers of blue and red players
 			return randomChoose([TeamName.BLUE, TeamName.RED]);
 		}
 	}
 
 	removePlayer(id: string): void {
-		const state = getState();
-		const player = this.state.getOnePlayer(id);
 		this.state.removePlayer(id);
-		state[player.team].playerMap.delete(id);
 	}
 
 	receiveMessage(message: ClientMessageWithId): void {
