@@ -4,6 +4,7 @@ import { ChesswarId } from "../common/data-types/base.ts";
 import { ClientMessage, ClientMessageWithId } from "../common/message-types/client.ts";
 import { ServerMessage } from "../common/message-types/server.ts";
 import { SerDe } from "../common/message-types/SerDe.ts";
+import { debugLogs } from "../common/options.ts";
 
 enum SocketEvent {
 	OPEN = "open",
@@ -35,8 +36,10 @@ export class SocketManager {
 	private handleSocketMessage(id: ChesswarId, messageEvent: MessageEvent) {
 		const str = messageEvent.data;
 
-		console.log(`--- ${id}: ${SocketEvent.MESSAGE} ---`);
-		console.log(str);
+		if (debugLogs) {
+			console.debug(`--- ${id}: ${SocketEvent.MESSAGE} ---`);
+			console.debug(str);
+		}
 
 		const message: ClientMessage = SerDe.deserialize(str);
 		const messageWithId = { ...message, id };
