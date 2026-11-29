@@ -9,7 +9,7 @@ export const remoteApiServer = {
 };
 export const localApiServer = {
 	scheme: "ws://",
-	hostname: "localhost",
+	hostname: "192.168.1.174",
 	port: 18357
 };
 export const remoteWebServer = {
@@ -19,7 +19,7 @@ export const remoteWebServer = {
 };
 export const localWebServer = {
 	scheme: "http://",
-	hostname: "localhost",
+	hostname: "192.168.1.174",
 	port: 8357
 };
 

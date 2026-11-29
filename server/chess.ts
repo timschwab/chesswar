@@ -118,12 +118,12 @@ function validPawnMove(board: ChessBoard, move: ChessMove): boolean {
 }
 
 function validKnightMove(move: ChessMove): boolean {
-	const rowChange = Math.abs(move.from.rank - move.to.rank);
-	const colChange = Math.abs(move.from.file - move.to.file);
+	const rankChange = Math.abs(move.from.rank - move.to.rank);
+	const fileChange = Math.abs(move.from.file - move.to.file);
 
-	if (rowChange == 1 && colChange == 2) {
+	if (rankChange == 1 && fileChange == 2) {
 		return true;
-	} else if (rowChange == 2 && colChange == 1) {
+	} else if (rankChange == 2 && fileChange == 1) {
 		return true;
 	} else {
 		return false;
@@ -131,11 +131,11 @@ function validKnightMove(move: ChessMove): boolean {
 }
 
 function validBishopMove(board: ChessBoard, move: ChessMove): boolean {
-	const rowChange = Math.abs(move.from.rank - move.to.rank);
-	const colChange = Math.abs(move.from.file - move.to.file);
+	const rankChange = Math.abs(move.from.rank - move.to.rank);
+	const fileChange = Math.abs(move.from.file - move.to.file);
 
 	// Make sure it is diagonal
-	if (rowChange != colChange) {
+	if (rankChange !== fileChange) {
 		return false;
 	}
 
@@ -144,11 +144,11 @@ function validBishopMove(board: ChessBoard, move: ChessMove): boolean {
 }
 
 function validRookMove(board: ChessBoard, move: ChessMove): boolean {
-	const rowMove = Math.sign(move.from.rank - move.to.rank);
-	const colMove = Math.sign(move.from.file - move.to.file);
+	const rankMove = Math.sign(move.from.rank - move.to.rank);
+	const fileMove = Math.sign(move.from.file - move.to.file);
 
 	// Make sure it is in a line
-	if (rowMove != 0 && colMove != 0) {
+	if (rankMove !== 0 && fileMove !== 0) {
 		return false;
 	}
 
@@ -157,21 +157,21 @@ function validRookMove(board: ChessBoard, move: ChessMove): boolean {
 }
 
 function middlePiecesExist(board: ChessBoard, move: ChessMove): boolean {
-	const rowMove = Math.sign(move.to.rank - move.from.rank);
-	const colMove = Math.sign(move.to.file - move.from.file);
+	const rankMove = Math.sign(move.to.rank - move.from.rank);
+	const fileMove = Math.sign(move.to.file - move.from.file);
 
 	let checkSquare = {
-		row: move.from.rank + rowMove,
-		col: move.from.file + colMove
+		rank: move.from.rank + rankMove,
+		file: move.from.file + fileMove
 	};
-	while (checkSquare.row != move.to.rank || checkSquare.col != move.to.file) {
-		if (board[checkSquare.row][checkSquare.col] != null) {
+	while (checkSquare.rank !== move.to.rank || checkSquare.file !== move.to.file) {
+		if (board[checkSquare.rank][checkSquare.file].contents !== null) {
 			return true;
 		}
 
 		checkSquare = {
-			row: checkSquare.row + rowMove,
-			col: checkSquare.col + colMove
+			rank: checkSquare.rank + rankMove,
+			file: checkSquare.file + fileMove
 		};
 	}
 

@@ -17,12 +17,10 @@ export class CWEnvironment {
 	private computeEnvironment(): Environment {
 		// Compute what environment we are in from the hostname
 		const hostname = globalThis.location.hostname;
-		if (hostname === "localhost") {
-			return Environment.LOCAL;
-		} else if (hostname === "chesswar.io") {
+		if (hostname === "chesswar.io") {
 			return Environment.REMOTE;
 		} else {
-			return Environment.UNKNOWN;
+			return Environment.LOCAL;
 		}
 	}
 
