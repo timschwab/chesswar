@@ -7,6 +7,7 @@ import { ServerStats } from "../common/data-types/server.ts";
 import { gameEngine } from "../common/settings.ts";
 import { Circle } from "../common/shapes/Circle.ts";
 import { Vector } from "../common/shapes/Vector.ts";
+import { newBoard, newChess960Configuration } from "./chess.ts";
 
 interface ServerPlayerPhysics {
 	mass: number;
@@ -26,57 +27,58 @@ export interface ServerPlayer {
 }
 
 interface TeamInfo {
-	teamBoard: ChessBoard;
-}
-
-export interface ServerState {
-	realBoard: ChessBoard;
-	[TeamName.BLUE]: TeamInfo;
-	[TeamName.RED]: TeamInfo;
-}
-
-interface TeamInfoMigrated {
 	teamPlayers: Map<ChesswarId, ServerPlayer>;
+	teamBoard: ChessBoard;
 	briefings: BriefingBundle;
 	enemyBriefings: BriefingBundle;
 }
 
 interface TeamState {
-	[TeamName.BLUE]: TeamInfoMigrated;
-	[TeamName.RED]: TeamInfoMigrated;
+	[TeamName.BLUE]: TeamInfo;
+	[TeamName.RED]: TeamInfo;
 }
 
 export class CWServerState {
+	private allPlayers: Map<ChesswarId, ServerPlayer>;
+	private teams: TeamState;
+	private realBoard: ChessBoard;
 	private victory: Optional<Victory>;
 	private newGameCounter: number;
 	private stats: ServerStats;
-	private allPlayers: Map<ChesswarId, ServerPlayer>;
-	private teams: TeamState;
 
 	constructor() {
+		this.allPlayers = new Map();
+
+		const positions = newChess960Configuration();
+		this.realBoard = newBoard(positions);
+		this.teams = {
+			[TeamName.BLUE]: this.emptyTeamInfo(newBoard(positions)),
+			[TeamName.RED]: this.emptyTeamInfo(newBoard(positions))
+		};
+
 		this.victory = Optional.empty();
 		this.newGameCounter = Infinity;
 		this.stats = {
 			tickMs: 0
 		};
-		this.allPlayers = new Map();
-		this.teams = {
-			[TeamName.BLUE]: this.emptyTeamInfo(),
-			[TeamName.RED]: this.emptyTeamInfo()
-		};
 	}
 
 	reset() {
+		this.allPlayers.clear();
+
+		const positions = newChess960Configuration();
+		this.realBoard = newBoard(positions);
+		this.teams[TeamName.BLUE] = this.emptyTeamInfo(newBoard(positions));
+		this.teams[TeamName.RED] = this.emptyTeamInfo(newBoard(positions));
+
 		this.victory = Optional.empty();
 		this.newGameCounter = Infinity;
-		this.allPlayers.clear();
-		this.teams[TeamName.BLUE] = this.emptyTeamInfo();
-		this.teams[TeamName.RED] = this.emptyTeamInfo();
 	}
 
-	private emptyTeamInfo(): TeamInfoMigrated {
+	private emptyTeamInfo(board: ChessBoard): TeamInfo {
 		return {
 			teamPlayers: new Map(),
+			teamBoard: board,
 			briefings: {
 				[BriefingName.ONE]: Optional.empty(),
 				[BriefingName.TWO]: Optional.empty(),
@@ -88,37 +90,6 @@ export class CWServerState {
 				[BriefingName.THREE]: Optional.empty()
 			}
 		};
-	}
-
-	getVictory() {
-		return this.victory;
-	}
-
-	setVictory(newVictory: Victory) {
-		// Don't change victory once it has been set
-		if (this.victory.isEmpty()) {
-			this.victory = Optional.of(newVictory);
-		}
-	}
-
-	getNewGameCounter() {
-		return this.newGameCounter;
-	}
-
-	decrementNewGameCounter() {
-		if (this.newGameCounter === Infinity) {
-			this.newGameCounter = gameEngine.newGameTicks;
-		}
-
-		this.newGameCounter--;
-	}
-
-	getStats() {
-		return this.stats;
-	}
-
-	setStats(newStats: ServerStats) {
-		this.stats = newStats;
 	}
 
 	getAllPlayers(): ServerPlayer[] {
@@ -154,6 +125,18 @@ export class CWServerState {
 		this.teams[player.team].teamPlayers.delete(player.id);
 	}
 
+	getRealBoard(): ChessBoard {
+		return this.realBoard;
+	}
+
+	getTeamBoard(team: TeamName): ChessBoard {
+		return this.teams[team].teamBoard;
+	}
+
+	setTeamBoard(team: TeamName, board: ChessBoard) {
+		this.teams[team].teamBoard = board;
+	}
+
 	getTeamBriefings(team: TeamName) {
 		return {
 			briefings: this.teams[team].briefings,
@@ -167,5 +150,36 @@ export class CWServerState {
 
 	setTeamEnemyBriefings(team: TeamName, enemyBriefings: BriefingBundle) {
 		this.teams[team].enemyBriefings = enemyBriefings;
+	}
+
+	getVictory() {
+		return this.victory;
+	}
+
+	setVictory(newVictory: Victory) {
+		// Don't change victory once it has been set
+		if (this.victory.isEmpty()) {
+			this.victory = Optional.of(newVictory);
+		}
+	}
+
+	getNewGameCounter() {
+		return this.newGameCounter;
+	}
+
+	decrementNewGameCounter() {
+		if (this.newGameCounter === Infinity) {
+			this.newGameCounter = gameEngine.newGameTicks;
+		}
+
+		this.newGameCounter--;
+	}
+
+	getStats() {
+		return this.stats;
+	}
+
+	setStats(newStats: ServerStats) {
+		this.stats = newStats;
 	}
 }

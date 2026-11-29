@@ -16,7 +16,6 @@ import { makeMove } from "./chess.ts";
 import { CWServerState, ServerPlayer } from "./CWServerState.ts";
 import { SocketManager } from "./SocketManager.ts";
 import { setCarrying } from "./spawn.ts";
-import { getState } from "./state.ts";
 
 export class MessageHandler {
 	private readonly socket: SocketManager;
@@ -44,7 +43,6 @@ export class MessageHandler {
 	}
 
 	private playerAction(player: ServerPlayer): void {
-		const state = getState();
 		if (player.actionOption === PlayerAction.NONE) {
 			// Do nothing
 		} else if (player.actionOption === PlayerAction.BECOME_GENERAL) {
@@ -99,7 +97,7 @@ export class MessageHandler {
 			}
 		} else if (player.actionOption === PlayerAction.COMPLETE_ORDERS) {
 			if (player.carrying.type == CarryLoadType.ORDERS) {
-				makeMove(state.realBoard, player.carrying.load);
+				makeMove(this.state.getRealBoard(), player.carrying.load);
 				setCarrying(this.socket, player, null);
 				this.socket.sendOne(player.id, {
 					type: ServerMessageTypes.ACTION_COMPLETED,
@@ -109,7 +107,7 @@ export class MessageHandler {
 		} else if (player.actionOption === PlayerAction.GATHER_INTEL) {
 			const load: CarryLoad = {
 				type: CarryLoadType.INTEL,
-				load: structuredClone(state.realBoard)
+				load: structuredClone(this.state.getRealBoard())
 			};
 			setCarrying(this.socket, player, load);
 			this.socket.sendOne(player.id, {
@@ -118,7 +116,7 @@ export class MessageHandler {
 			});
 		} else if (player.actionOption === PlayerAction.REPORT_INTEL) {
 			if (player.carrying.type == CarryLoadType.INTEL) {
-				state[player.team].teamBoard = player.carrying.load;
+				this.state.setTeamBoard(player.team, player.carrying.load);
 				setCarrying(this.socket, player, null);
 			}
 			this.socket.sendOne(player.id, {

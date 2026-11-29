@@ -14,7 +14,6 @@ import { CWServerState, ServerPlayer } from "./CWServerState.ts";
 import { EventHandler } from "./EventHandler.ts";
 import { SocketManager } from "./SocketManager.ts";
 import { spawnPlayer } from "./spawn.ts";
-import { getState, resetState } from "./state.ts";
 
 export class TickHandler {
 	private readonly socketManager: SocketManager;
@@ -49,7 +48,6 @@ export class TickHandler {
 		if (this.state.getNewGameCounter() === 0) {
 			this.resetGame();
 		}
-		const state = getState();
 
 		this.tickPlayers();
 		this.tickTankKills();
@@ -74,11 +72,11 @@ export class TickHandler {
 
 		// Broadcast team state to each team. Not really necessary to send every tick, but doing it anyways because it is tiny.
 		for (const name of Object.values(TeamName)) {
-			const team = state[name];
 			const teamPlayerIds = this.state.getTeamPlayerIds(name);
 			const briefings = this.state.getTeamBriefings(name);
+			const board = this.state.getTeamBoard(name);
 			const teamPayload: TeamMessagePayload = {
-				board: team.teamBoard,
+				board: board,
 				briefings: briefings.briefings,
 				enemyBriefings: briefings.enemyBriefings
 			};
@@ -114,7 +112,6 @@ export class TickHandler {
 
 		// Reset state
 		this.state.reset();
-		resetState();
 
 		// Add back all players
 		for (const playerId of playerIds) {
@@ -415,7 +412,7 @@ export class TickHandler {
 
 	// We could def improve this, but eh it's just 64 locations
 	private kingExists(team: TeamName): boolean {
-		for (const row of getState().realBoard) {
+		for (const row of this.state.getRealBoard()) {
 			for (const col of row) {
 				if (col.contents != null && col.contents.team === team && col.contents.piece === ChessPiece.KING) {
 					return true;
