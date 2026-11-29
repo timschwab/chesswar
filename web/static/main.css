@@ -12,3 +12,10 @@ canvas {
 	left: 0;
 	top: 0;
 }
+
+#how-to-play {
+	position: fixed;
+	bottom: 16px;
+	right: 16px;
+	color: #dddddd;
+}
