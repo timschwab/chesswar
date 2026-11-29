@@ -1,7 +1,7 @@
 import { ChesswarId, MovementState } from "../data-types/base.ts";
 import { ChessMove } from "../data-types/chess.ts";
 import { BriefingName } from "../data-types/facility.ts";
-import { AbstractMessage } from "./base.ts";
+import { AbstractMessage } from "./AbstractMessage.ts";
 
 export enum ClientMessageTypes {
 	MOVE = "move",

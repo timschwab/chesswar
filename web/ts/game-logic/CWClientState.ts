@@ -3,7 +3,7 @@ import { Victory } from "../../../common/data-types/base.ts";
 import { EMPTY_CARRY_LOAD } from "../../../common/data-types/carryLoad.ts";
 import { ChessCoordinate } from "../../../common/data-types/chess.ts";
 import { BriefingName } from "../../../common/data-types/facility.ts";
-import { CarryingMessagePayload, TeamMessagePayload } from "../../../common/message-types/server.ts";
+import { CarryingMessagePayload, TeamMessagePayload } from "../../../common/message-types/ServerMessage.ts";
 import { ClientPlayer } from "./ClientPlayer.ts";
 
 export class CWClientState {

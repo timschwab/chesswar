@@ -1,8 +1,8 @@
 import slim from "../common/slim-id.ts";
 import { Hook, HookFunc } from "../common/data-structures/Hook.ts";
 import { ChesswarId } from "../common/data-types/base.ts";
-import { ClientMessage, ClientMessageWithId } from "../common/message-types/client.ts";
-import { ServerMessage } from "../common/message-types/server.ts";
+import { ClientMessage, ClientMessageWithId } from "../common/message-types/ClientMessage.ts";
+import { ServerMessage } from "../common/message-types/ServerMessage.ts";
 import { SerDe } from "../common/message-types/SerDe.ts";
 import { debugLogs } from "../common/options.ts";
 

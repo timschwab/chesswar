@@ -1,4 +1,4 @@
-import { ClientMessageTypes } from "../../../common/message-types/client.ts";
+import { ClientMessageTypes } from "../../../common/message-types/ClientMessage.ts";
 import { CWClientSocket } from "../core/CWClientSocket.ts";
 import { GameStats } from "./GameStats.ts";
 

@@ -1,7 +1,7 @@
 import { PlayerAction, PlayerRole, TeamName } from "../common/data-types/base.ts";
 import { CarryLoadType } from "../common/data-types/carryLoad.ts";
-import { ClientMessageWithId } from "../common/message-types/client.ts";
-import { ServerMessageTypes } from "../common/message-types/server.ts";
+import { ClientMessageWithId } from "../common/message-types/ClientMessage.ts";
+import { ServerMessageTypes } from "../common/message-types/ServerMessage.ts";
 import { randomChoose } from "../common/random.ts";
 import { ZeroCircle, ZeroVector } from "../common/shapes/Zero.ts";
 import { CWServerState, ServerPlayer } from "./CWServerState.ts";

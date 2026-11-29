@@ -1,4 +1,4 @@
-import { ClientMessageTypes, MoveMessagePayload } from "../../../common/message-types/client.ts";
+import { ClientMessageTypes, MoveMessagePayload } from "../../../common/message-types/ClientMessage.ts";
 import { CWClientSocket } from "../core/CWClientSocket.ts";
 import { CWInput, CWKey, CWKeyEvent } from "../core/CWInput.ts";
 import { CWClientState } from "./CWClientState.ts";

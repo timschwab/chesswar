@@ -7,7 +7,7 @@ import {
 	StateMessagePayload,
 	StatsMessagePayload,
 	TeamMessagePayload
-} from "../../../common/message-types/server.ts";
+} from "../../../common/message-types/ServerMessage.ts";
 import { assertNever } from "../../../common/Preconditions.ts";
 import { ChesswarAudioPlayer } from "../audio/ChesswarAudioPlayer.ts";
 import { deserializeClientPlayer } from "./ClientPlayer.ts";

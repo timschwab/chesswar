@@ -1,7 +1,7 @@
 import { TeamName } from "../common/data-types/base.ts";
 import { CarryLoad, CarryLoadType } from "../common/data-types/carryLoad.ts";
 import { mapGeometry } from "../common/map/MapValues.ts";
-import { ServerMessageTypes } from "../common/message-types/server.ts";
+import { ServerMessageTypes } from "../common/message-types/ServerMessage.ts";
 import { randomChoose, randomPointClump } from "../common/random.ts";
 import { gameEngine } from "../common/settings.ts";
 import { Circle } from "../common/shapes/Circle.ts";

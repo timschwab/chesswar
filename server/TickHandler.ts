@@ -4,7 +4,7 @@ import { CarryLoadType } from "../common/data-types/carryLoad.ts";
 import { ChessPiece } from "../common/data-types/chess.ts";
 import { SerializedClientPlayer } from "../common/data-types/client.ts";
 import { mapGeometry } from "../common/map/MapValues.ts";
-import { ServerMessageTypes, TeamMessage, TeamMessagePayload } from "../common/message-types/server.ts";
+import { ServerMessageTypes, TeamMessage, TeamMessagePayload } from "../common/message-types/ServerMessage.ts";
 import { gameEngine } from "../common/settings.ts";
 import { Circle } from "../common/shapes/Circle.ts";
 import { Point } from "../common/shapes/Point.ts";

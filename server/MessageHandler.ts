@@ -7,8 +7,8 @@ import {
 	ClientMessageTypes,
 	GeneralOrdersMessagePayload,
 	MoveMessagePayload
-} from "../common/message-types/client.ts";
-import { ServerMessageTypes } from "../common/message-types/server.ts";
+} from "../common/message-types/ClientMessage.ts";
+import { ServerMessageTypes } from "../common/message-types/ServerMessage.ts";
 import { gameEngine } from "../common/settings.ts";
 import { Circle } from "../common/shapes/Circle.ts";
 import { ZeroVector } from "../common/shapes/Zero.ts";

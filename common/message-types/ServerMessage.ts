@@ -5,7 +5,7 @@ import { ChessBoard } from "../data-types/chess.ts";
 import { SerializedClientPlayer } from "../data-types/client.ts";
 import { BriefingBundle } from "../data-types/facility.ts";
 import { ServerStats } from "../data-types/server.ts";
-import { AbstractMessage } from "./base.ts";
+import { AbstractMessage } from "./AbstractMessage.ts";
 
 export enum ServerMessageTypes {
 	PLAYER_INIT = "player-init",

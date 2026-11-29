@@ -1,7 +1,7 @@
 import { Hook, HookFunc } from "../../../common/data-structures/Hook.ts";
-import { ClientMessage } from "../../../common/message-types/client.ts";
+import { ClientMessage } from "../../../common/message-types/ClientMessage.ts";
 import { SerDe } from "../../../common/message-types/SerDe.ts";
-import { ServerMessage } from "../../../common/message-types/server.ts";
+import { ServerMessage } from "../../../common/message-types/ServerMessage.ts";
 import { CWEnvironment } from "./CWEnvironment.ts";
 
 export class CWClientSocket {

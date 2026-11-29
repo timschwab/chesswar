@@ -2,7 +2,7 @@ import { Optional } from "../../../common/data-structures/Optional.ts";
 import { PlayerRole, TeamName } from "../../../common/data-types/base.ts";
 import { applyPerspective, ChessCoordinate, teamPerspective } from "../../../common/data-types/chess.ts";
 import { BriefingName } from "../../../common/data-types/facility.ts";
-import { ClientMessageTypes } from "../../../common/message-types/client.ts";
+import { ClientMessageTypes } from "../../../common/message-types/ClientMessage.ts";
 import { Point } from "../../../common/shapes/Point.ts";
 import { CWClientSocket } from "../core/CWClientSocket.ts";
 import { CWInput } from "../core/CWInput.ts";
