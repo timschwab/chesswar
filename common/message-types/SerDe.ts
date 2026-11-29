@@ -14,7 +14,7 @@ export class SerDe {
 		return JSON.parse(message, SerDe.reviver) as T;
 	}
 
-	private static replacer(key: string, value: unknown) {
+	private static replacer(key: string, value: unknown): unknown {
 		let current = value;
 		for (const plugin of allPlugins) {
 			current = plugin.replacer(key, current);

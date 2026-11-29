@@ -1,5 +1,8 @@
 export type UnpackTuple<T> = T extends readonly (infer Element)[] ? Element : never;
 
+// Getting into some truly black magic here, and need the `any`
+export type Newable<T> = { new (...args: any[]): T };
+
 export function objectKeys<K extends PropertyKey, V>(obj: Record<K, V>): K[] {
 	const result = Object.keys(obj) as K[];
 	return result;

@@ -1,40 +1,20 @@
-import { SerDePlugin } from "../message-types/SerDePlugin.ts";
+import { createSerDePlugin, SerDePlugin } from "../message-types/SerDePlugin.ts";
 
 export class Optional<T> {
 	private readonly delegate: OptionalDelegate<T>;
 
-	private constructor(delegate: OptionalDelegate<T>) {
+	constructor(delegate: OptionalDelegate<T>) {
 		this.delegate = delegate;
 	}
 
 	// Serialization and deserialization
 	static serde(): SerDePlugin {
-		// The goal is to have optionals serialize to something that looks like {__optional__: <value | null>}
-
-		const jsonPrefix = "__optional__";
-		const replacer = (_key: string, value: unknown) => {
-			if (value instanceof Optional) {
-				return {
-					[jsonPrefix]: value.isPresent() ? value.get() : null
-				};
-			} else {
-				return value;
-			}
-		};
-		const reviver = (_key: string, value: unknown) => {
-			if (
-				typeof value === "object" && // It's an object
-				value !== null && // `typeof null` === "object", lol
-				jsonPrefix in value && // It's an optional object
-				Object.keys(value).length === 1 // It's not _not_ an optional object
-			) {
-				return Optional.ofNullable(value[jsonPrefix]);
-			} else {
-				return value;
-			}
-		};
-
-		return { replacer, reviver };
+		return createSerDePlugin(
+			"__optional__",
+			Optional,
+			(value) => value.isPresent() ? value.get() : null,
+			(value) => Optional.ofNullable(value)
+		);
 	}
 
 	// Static constructors
