@@ -48,7 +48,7 @@ void main() {
 	vec2 clipSpaceReal = clipSpace * vec2(1, -1);
 
 	/***** Get texture coords *****/
-	float textureXPosition = (u_glyph_index + a_vertex.x) / u_glyph_count;
+	float textureXPosition = ((u_glyph_index * 1.5) + a_vertex.x) / (u_glyph_count * 1.5);
 	float textureYPosition = a_vertex.y;
 	vec2 texturePosition = vec2(textureXPosition, textureYPosition);
 

@@ -8,6 +8,8 @@ import { CWDom } from "../../core/CWDom.ts";
 // A grapheme is what is displayed as a single graphical unit.
 // A glyph is an image containing the rendering of a grapheme.
 
+const GLYPH_SEPARATOR = 1.5;
+
 // Font settings
 const FONT_WEIGHT = "bold";
 const FONT_FAMILY = "Courier New";
@@ -20,7 +22,7 @@ export class ExpandingGlyphTexture {
 	private readonly glyphBoundingBox;
 
 	private glyphCount = 0;
-	private canvasSize = 2;
+	private canvasSize = 10;
 
 	constructor(dom: CWDom) {
 		this.canvas = dom.getFloatingCanvas();
@@ -28,7 +30,7 @@ export class ExpandingGlyphTexture {
 		this.glyphBoundingBox = this.computeGlyphBoundingBox();
 
 		// Set initial values and flags
-		this.canvas.width = this.glyphBoundingBox.width * this.canvasSize;
+		this.canvas.width = this.glyphBoundingBox.width * this.canvasSize * GLYPH_SEPARATOR;
 		this.canvas.height = this.glyphBoundingBox.height;
 		this.setStyleValues();
 	}
@@ -77,9 +79,9 @@ export class ExpandingGlyphTexture {
 		// Check if the canvas must be expanded
 		if (this.glyphCount === this.canvasSize) {
 			// Compute new size
-			const previousWidth = this.glyphBoundingBox.width * this.canvasSize;
+			const previousWidth = this.glyphBoundingBox.width * this.canvasSize * GLYPH_SEPARATOR;
 			this.canvasSize = this.canvasSize * 2; // Exponential growth so that the average time to write is O(log n)
-			const newWidth = this.glyphBoundingBox.width * this.canvasSize;
+			const newWidth = this.glyphBoundingBox.width * this.canvasSize * GLYPH_SEPARATOR;
 
 			// Expand canvas, saving old data
 			const savedData = this.context.getImageData(0, 0, previousWidth, this.canvas.height);
@@ -91,7 +93,7 @@ export class ExpandingGlyphTexture {
 		}
 
 		// Convert the new grapheme to a glyph (by rendering it)
-		const glyphLocation = this.glyphBoundingBox.width * this.glyphCount;
+		const glyphLocation = this.glyphBoundingBox.width * this.glyphCount * GLYPH_SEPARATOR;
 		this.context.fillText(grapheme, glyphLocation, 0);
 
 		// Return the new index
@@ -102,7 +104,7 @@ export class ExpandingGlyphTexture {
 		return this.context.getImageData(
 			0,
 			0,
-			this.glyphBoundingBox.width * this.glyphCount,
+			this.glyphBoundingBox.width * this.glyphCount * GLYPH_SEPARATOR,
 			this.glyphBoundingBox.height
 		);
 	}
